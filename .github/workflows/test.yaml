@@ -1,0 +1,33 @@
+name: Test
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Link tap
+        shell: bash
+        run: |
+          tap="$(brew --repo)/Library/Taps/tgotwig/homebrew-tgdiff"
+          mkdir -p "$(dirname "$tap")"
+          ln -s "$GITHUB_WORKSPACE" "$tap"
+          brew trust tgotwig/tgdiff
+
+      - name: Audit
+        run: brew audit --strict --cask tgotwig/tgdiff/tgdiff
+
+      - name: Install
+        run: brew install --cask --force tgotwig/tgdiff/tgdiff
